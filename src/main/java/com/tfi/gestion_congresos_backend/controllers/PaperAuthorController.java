@@ -199,7 +199,9 @@ public class PaperAuthorController {
                     - El trabajo debe encontrarse en estado NOT_SUBMITTED.
                     - El nuevo responsable debe ser un autor ACCEPTED.
                     - El autor principal anterior permanece como autor aceptado.
-                    - No se modifica el orden de autoría ni el indicador de presentador.
+                    - El nuevo responsable pasa a ocupar la primera posición.
+					- Los demás autores aceptados conservan su orden relativo y se reenumeran.
+					- No se modifica el indicador de presentador de los autores.
                     - Debe existir exactamente un autor principal después de la operación.
                     """
     )
