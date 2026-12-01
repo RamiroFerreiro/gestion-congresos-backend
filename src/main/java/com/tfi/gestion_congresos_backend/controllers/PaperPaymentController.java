@@ -74,6 +74,39 @@ public class PaperPaymentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.uploadPayment(paperCode, file));
     }
 
+    ///-------------------------------------------ELIMINAR COMPROBANTE---------------------------------------------------------///
+    
+    @Operation(
+        summary = "Eliminar comprobante de pago de un trabajo",
+        description = """
+            Permite eliminar el comprobante de pago asociado a un trabajo de investigación, tanto en la base de datos como en el almacenamiento físico.
+            
+            **Restricciones de acceso:**
+            - Requiere estar autenticado.
+            - El usuario debe contar con el rol de **Expositor** en el congreso.
+            - Debe ser el **Autor Principal (`main_author`)** del trabajo especificado.
+                        
+                        **Reglas de negocio:**
+            - Debe existir un comprobante de pago cargado previamente para el trabajo.
+            - El comprobante debe encontrarse estrictamente en estado **PENDIENTE DE APROBACIÓN (`PENDING_APPROVAL`)**.
+            - Si el pago ya fue **APROBADO (`APPROVED`)** o **RECHAZADO (`REJECTED`)**, no se permitirá su eliminación.
+            """
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Comprobante de pago eliminado exitosamente."),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida: el comprobante ya fue evaluado (APPROVED o REJECTED) y no puede eliminarse."),
+        @ApiResponse(responseCode = "401", description = "Usuario no autenticado o token JWT inválido."),
+        @ApiResponse(responseCode = "403", description = "Acceso denegado: el usuario no es EXPOSITOR, no es autor del trabajo o no es el autor principal."),
+        @ApiResponse(responseCode = "404", description = "No se encontró el trabajo o no existe un comprobante de pago asociado."),
+        @ApiResponse(responseCode = "500", description = "Error interno del servidor al eliminar el archivo del almacenamiento.")
+    })
+    @PreAuthorize("isAuthenticated()")
+    @DeleteMapping("/{paperCode}/payment")
+    public ResponseEntity<Void> deletePayment(@PathVariable String paperCode) {
+        paymentService.deletePayment(paperCode);
+        return ResponseEntity.noContent().build();
+    }
+
     ///-------------------------------------------CONSULTAR ARCHIVO---------------------------------------------------------///
     
     @Operation(

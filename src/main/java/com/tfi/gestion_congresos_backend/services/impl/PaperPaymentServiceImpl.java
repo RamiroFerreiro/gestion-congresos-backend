@@ -214,6 +214,61 @@ public class PaperPaymentServiceImpl implements PaperPaymentService {
         //5. Mapear y retornar DTO
         return paymentMapper.toResponseDTO(payment);
     }
+    ///-------------------------------------------ELIMINAR COMPROBANTE---------------------------------------------------------///
+    @Override
+    @Transactional
+    public void deletePayment(String paperCode) {
+
+        // 1. Obtener el usuario autenticado
+        User authenticatedUser = authorizationService.getAuthenticatedUserEntity();
+
+        // 2. Validar que el Paper exista (Lanza ResourceNotFoundException si no existe)
+        Paper paper = paperService.getPaperEntityByCode(paperCode);
+        Long paperId = paper.getPaperId();
+        String congressCode = paper.getCongress().getCode();
+
+        // 3. Validar rol expositor en ese congreso
+        if (!securityEvaluator.isExpositorOfCongress(authenticatedUser, congressCode)) {
+            throw new UserDisabledException("Solo los usuarios con rol EXPOSITOR pueden eliminar comprobantes de pago.");
+        }
+
+        // 4. Validar que el usuario forme parte de este Paper
+        PaperAuthor authorRelation = getPaperAuthorByPaperIdAndUserId(paperId, authenticatedUser.getUserId());
+
+        // 5. Validar que el usuario sea el 'main_author'
+        if (!authorRelation.isMainAuthor()) {
+            throw new UserDisabledException("Solo el autor principal del trabajo está autorizado a eliminar el comprobante de pago.");
+        }
+
+        // 6. Validar institución del usuario en el congreso
+        validateCurrentUserInstitution(congressCode);
+
+        // 7. Buscar el comprobante de pago existente (si no hay ninguno, lanzar 404)
+        PaperPayment payment = paymentRepository.findByPaper_PaperId(paperId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró un comprobante de pago cargado para el trabajo: " + paperCode));
+
+        // 8. Validar que NO se haya emitido una evaluación (solo se permite borrar en PENDING_APPROVAL)
+        if (payment.getStatus() != PaymentStatus.PENDING_APPROVAL) {
+            throw new ArgumentNotValidException(
+                    "No es posible eliminar el comprobante de pago porque ya fue evaluado. Estado actual: " + payment.getStatus()
+            );
+        }
+
+        // ----------------------------------------------------------------------------------
+        // HASTA AQUÍ TODAS LAS VALIDACIONES PASARON -> OPERAMOS EN DISCO Y BASE DE DATOS
+        // ----------------------------------------------------------------------------------
+
+        // 9. Eliminar el archivo físico del almacenamiento si existe una ruta registrada
+        if (payment.getFilePath() != null) {
+            fileStorageService.delete(payment.getFilePath());
+        }
+
+        // 10. Eliminar el registro de pago de la base de datos
+        paymentRepository.delete(payment);
+
+        // 11. Actualizar marca de última actividad en el trabajo (opcional, mantiene trazabilidad)
+        paper.setUpdatedAt(DateUtils.now());
+    }
 
     ///-------------------------------------------EVALUAR COMPROBANTE---------------------------------------------------------///
     

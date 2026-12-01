@@ -15,4 +15,6 @@ public interface PaperPaymentService {
     PaperPaymentResponseDTO getPaymentDetails(String paperCode);
 
     PaperPaymentResponseDTO updatePaymentStatus(String paperCode, UpdatePaymentStatusDTO updateDTO);
+
+    void deletePayment(String paperCode);
 }
