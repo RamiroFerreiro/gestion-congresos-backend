@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.tfi.gestion_congresos_backend.dtos.CongressBankDetailRequestDTO;
 import com.tfi.gestion_congresos_backend.dtos.CongressBankDetailResponseDTO;
+import com.tfi.gestion_congresos_backend.dtos.PaperBankDetailsResponseDTO;
 import com.tfi.gestion_congresos_backend.services.CongressBankDetailService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -135,6 +136,36 @@ public class CongressBankDetailController {
             @PathVariable String congressCode, @Valid @RequestBody CongressBankDetailRequestDTO request) {
 
         return ResponseEntity.ok(bankDetailService.update(congressCode, request));
+    }
+
+    @Operation(
+        summary = "Obtener datos bancarios y arancel de un trabajo específico",
+        description = """
+            Devuelve la información de la cuenta bancaria configurada para el congreso junto con el tipo de trabajo, monto y moneda correspondientes al trabajo especificado.
+            
+            **Restricciones de acceso:**
+            - Requiere estar autenticado.
+            - El usuario debe contar con el rol de **Expositor** en el congreso al que pertenece el trabajo.
+            - Debe ser el **Autor Principal (`main_author`)** del trabajo especificado y tener su institución cargada en el congreso.
+                        
+                        **Reglas de negocio:**
+            - El trabajo debe existir y pertenecer a un congreso arancelado (no gratuito).
+            - Puede consultarse independientemente del estado de evaluación del trabajo (pendiente, aceptado, etc.).
+            """
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Datos bancarios y arancelarios obtenidos correctamente"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida: el congreso es gratuito y no requiere datos bancarios ni aranceles"),
+        @ApiResponse(responseCode = "401", description = "Usuario no autenticado o token JWT inválido"),
+        @ApiResponse(responseCode = "403", description = "Acceso denegado: el usuario no es EXPOSITOR, no es el autor principal del trabajo o tiene pendiente completar su institución"),
+        @ApiResponse(responseCode = "404", description = "Trabajo no encontrado, no posee tipo de arancel asignado o el congreso no tiene datos bancarios registrados"),
+        @ApiResponse(responseCode = "500", description = "Error no controlado del servidor.")
+    })
+    @GetMapping("/paper/{paperCode}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<PaperBankDetailsResponseDTO> getBankDetailByPaperCode(@PathVariable String paperCode) {
+
+        return ResponseEntity.ok(bankDetailService.getBankDetailsByPaperCode(paperCode));
     }
 
     ///----------------------------------------------------------DELETE----------------------------------------------------------///

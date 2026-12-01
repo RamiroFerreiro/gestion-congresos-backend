@@ -1,13 +1,19 @@
 package com.tfi.gestion_congresos_backend.services.impl;
 
 import com.tfi.gestion_congresos_backend.repository.CongressRepository;
+import com.tfi.gestion_congresos_backend.repository.PaperAuthorRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.tfi.gestion_congresos_backend.dtos.CongressBankDetailRequestDTO;
 import com.tfi.gestion_congresos_backend.dtos.CongressBankDetailResponseDTO;
+import com.tfi.gestion_congresos_backend.dtos.CongressPaperTypeResponseDTO;
+import com.tfi.gestion_congresos_backend.dtos.PaperBankDetailsResponseDTO;
 import com.tfi.gestion_congresos_backend.entities.Congress;
 import com.tfi.gestion_congresos_backend.entities.CongressBankDetail;
+import com.tfi.gestion_congresos_backend.entities.Paper;
+import com.tfi.gestion_congresos_backend.entities.PaperAuthor;
 import com.tfi.gestion_congresos_backend.entities.User;
 import com.tfi.gestion_congresos_backend.exception.ArgumentNotValidException;
 import com.tfi.gestion_congresos_backend.exception.ResourceAlreadyExistsException;
@@ -19,8 +25,10 @@ import com.tfi.gestion_congresos_backend.repository.PaperRepository;
 import com.tfi.gestion_congresos_backend.security.SecurityEvaluator;
 import com.tfi.gestion_congresos_backend.services.AuthorizationService;
 import com.tfi.gestion_congresos_backend.services.CongressBankDetailService;
+import com.tfi.gestion_congresos_backend.services.CongressPaperTypeService;
 import com.tfi.gestion_congresos_backend.services.CongressService;
 import com.tfi.gestion_congresos_backend.services.EmailService;
+import com.tfi.gestion_congresos_backend.services.PaperService;
 import com.tfi.gestion_congresos_backend.services.validation.CongressParticipantInstitutionValidator;
 
 import lombok.RequiredArgsConstructor;
@@ -34,11 +42,15 @@ public class CongressBankDetailImpl implements CongressBankDetailService{
     private final CongressBankDetailRepository bankDetailRepository;
     private final PaperRepository paperRepository;
     private final CongressRepository congressRepository;
+    private final PaperAuthorRepository  paperAuthorRepository;
+
     private final CongressBankDetailMapper bankDetailMapper;
-    private final AuthorizationService authorizationService;
     private final CongressParticipantInstitutionValidator institutionValidator;
     private final SecurityEvaluator securityEvaluator;
+
+    private final AuthorizationService authorizationService;
     private final EmailService emailService;
+    private final CongressPaperTypeService congressPaperTypeService;
 
     ///----------------------------------------------------------CREATE----------------------------------------------------------///
     
@@ -211,6 +223,71 @@ public class CongressBankDetailImpl implements CongressBankDetailService{
                                 "Congreso no encontrado con código: " + code
                         )
                 );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaperBankDetailsResponseDTO getBankDetailsByPaperCode(String paperCode) {
+
+        // 1. Obtener el usuario autenticado
+        User authenticatedUser = authorizationService.getAuthenticatedUserEntity();
+
+        // 2. Validar que el Paper exista (Lanza ResourceNotFoundException si no existe)
+        Paper paper = paperRepository.findByCode(paperCode)
+                    .orElseThrow(() -> new ResourceNotFoundException("No se encontró el trabajo con código: " + paperCode));
+        Long paperId = paper.getPaperId();
+        Congress congress = paper.getCongress();
+        String congressCode = congress.getCode();
+
+        boolean isAdmin = securityEvaluator.isAdminOfCongress(authenticatedUser, congressCode);
+        boolean isExpositor = securityEvaluator.isExpositorOfCongress(authenticatedUser, congressCode);
+
+        // 3. Validar rol expositor o administrador en ese congreso
+        if (!isExpositor && !isAdmin) {
+            throw new UserDisabledException("Solo los usuarios con rol EXPOSITOR o ADMINISTRADOR pueden consultar los datos bancarios de un trabajo.");
+        }
+
+        // 4, 5 y 6. Validaciones exclusivas para el Expositor (un Admin no es autor del trabajo)
+        if (!isAdmin) {
+
+            // 4. Validar que el usuario forme parte de este Paper
+            PaperAuthor authorRelation = getPaperAuthorByPaperIdAndUserId(paperId, authenticatedUser.getUserId());
+
+            // 5. Validar que el usuario sea el 'main_author' (Opcional: quitar si coautores pueden ver los datos)
+            if (!authorRelation.isMainAuthor()) {
+                throw new UserDisabledException("Solo el autor principal del trabajo está autorizado a consultar los datos bancarios para el pago.");
+            }
+
+            // 6. Validar institución del usuario en el congreso
+            validateCurrentUserInstitution(congressCode);
+        }
+
+        // 7. Validar que el congreso no sea gratuito
+        if (congress.isFree()) {
+            throw new ArgumentNotValidException("Este congreso es gratuito y no requiere datos bancarios ni aranceles.");
+        }
+
+        // 8. Obtener los datos bancarios del congreso y mapearlos a su DTO
+        CongressBankDetail bankDetailEntity = bankDetailRepository.findByCongress_Code(congressCode)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No se encontraron datos bancarios configurados para el congreso: " + congressCode
+                ));
+        CongressBankDetailResponseDTO bankDetailDTO = bankDetailMapper.toCongressBankDetailResponseDTO(bankDetailEntity);
+
+        // 9. Obtener el DTO interno de CongressPaperType a partir del paperCode
+        CongressPaperTypeResponseDTO paperTypeDTO = congressPaperTypeService.getCongressPaperTypeByPaperCode(paperCode);
+
+        // 10. Construir y retornar el DTO contenedor
+        return PaperBankDetailsResponseDTO.builder()
+                .congressBankDetails(bankDetailDTO)
+                .paperTypeDetails(paperTypeDTO)
+                .build();
+    }
+
+    ///PRIVADOS
+    private PaperAuthor getPaperAuthorByPaperIdAndUserId(Long paperId, Long userId) {
+        return paperAuthorRepository.findByPaper_PaperIdAndAuthor_UserId(paperId, userId)
+                .orElseThrow(() -> new UserDisabledException("El usuario no forma parte de los autores de este trabajo."));
     }
 }
 

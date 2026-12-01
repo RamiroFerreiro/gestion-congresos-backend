@@ -2,6 +2,7 @@ package com.tfi.gestion_congresos_backend.services;
 
 import com.tfi.gestion_congresos_backend.dtos.CongressBankDetailRequestDTO;
 import com.tfi.gestion_congresos_backend.dtos.CongressBankDetailResponseDTO;
+import com.tfi.gestion_congresos_backend.dtos.PaperBankDetailsResponseDTO;
 
 public interface CongressBankDetailService {
 
@@ -14,4 +15,6 @@ public interface CongressBankDetailService {
     void delete(String congressCode);
 
     boolean existsByCongressCode(String congressCode);
+
+    PaperBankDetailsResponseDTO getBankDetailsByPaperCode(String paperCode);
 } 
