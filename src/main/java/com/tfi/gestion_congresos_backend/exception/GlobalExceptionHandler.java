@@ -21,6 +21,13 @@ import com.tfi.gestion_congresos_backend.dtos.ErrorResponseDTO;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUploadTooLarge(Exception ex) {
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(ErrorResponseDTO.builder()
+                .timestamp(LocalDateTime.now()).status(413).error("Payload Too Large")
+                .message("El archivo supera el tamaño máximo permitido de 10 MiB.").build());
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponseDTO> handleUnreadableRequest(HttpMessageNotReadableException ex) {
         return ResponseEntity.badRequest().body(ErrorResponseDTO.builder()

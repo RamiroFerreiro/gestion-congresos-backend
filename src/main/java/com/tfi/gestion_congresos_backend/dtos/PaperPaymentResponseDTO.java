@@ -18,10 +18,8 @@ public class PaperPaymentResponseDTO {
     private String paperTitle; 
 
     ///Comprobante
-    private BigDecimal amountPaid;
     private LocalDateTime uploadDate;
     private String fileName;
-    private String filePath;
     private String observations;
     private PaymentStatus status;
 

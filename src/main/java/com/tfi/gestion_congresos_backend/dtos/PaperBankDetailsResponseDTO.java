@@ -13,4 +13,5 @@ public class PaperBankDetailsResponseDTO {
 
     private CongressBankDetailResponseDTO congressBankDetails;
     private CongressPaperTypeResponseDTO paperTypeDetails;
+    private boolean tariffDocumentAvailable;
 }

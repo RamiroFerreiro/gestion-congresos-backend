@@ -281,6 +281,7 @@ public class CongressBankDetailImpl implements CongressBankDetailService{
         return PaperBankDetailsResponseDTO.builder()
                 .congressBankDetails(bankDetailDTO)
                 .paperTypeDetails(paperTypeDTO)
+                .tariffDocumentAvailable(congress.getTariffDocumentPath() != null)
                 .build();
     }
 

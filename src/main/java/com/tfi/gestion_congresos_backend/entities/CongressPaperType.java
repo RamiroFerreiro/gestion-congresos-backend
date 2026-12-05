@@ -42,12 +42,6 @@ public class CongressPaperType {
     @Column(name = "paper_type", nullable = false)
     private PaperType paperType; 
 
-    @Column(name = "amount", precision = 10, scale = 2, nullable = false)
-    private BigDecimal amount;
-
-    @Column(name = "currency", length = 3)
-    private String currency; 
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "congress_id", nullable = false)
     private Congress congress;

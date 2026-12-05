@@ -293,7 +293,6 @@ public class CongressServiceImpl implements CongressService {
 		validateEvaluationReleaseConfiguration(request);
 
 		// Validar la configuración del tipo ABSTRACT antes de persistir el congreso.
-		validateAbstractPaperTypeConfigurationForCreation(request);
 		 
 		Congress congress = congressMapper.toEntity(request);
 		
@@ -643,56 +642,10 @@ public class CongressServiceImpl implements CongressService {
 	    }
 	}
 
-	private void validateAbstractPaperTypeConfigurationForCreation(CongressRequestDTO dto) {
-		BigDecimal amount = dto.getAbstractAmount();
-		String currency = normalizeCurrency(dto.getAbstractCurrency());
-
-		if (dto.isFree()) {
-			if (amount != null && amount.compareTo(BigDecimal.ZERO) != 0) {
-				throw new ArgumentNotValidException(
-						"Un congreso gratuito solo puede configurar un importe ABSTRACT igual a cero."
-				);
-			}
-			dto.setAbstractCurrency(currency);
-			return;
-		}
-
-		if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-			throw new ArgumentNotValidException(
-					"Un congreso pago requiere un importe ABSTRACT mayor a cero."
-			);
-		}
-
-		if (currency == null) {
-			throw new ArgumentNotValidException(
-					"Un congreso pago requiere una moneda para el tipo ABSTRACT."
-			);
-		}
-
-		dto.setAbstractCurrency(currency);
-	}
-
-	private String normalizeCurrency(String currency) {
-		if (currency == null) {
-			return null;
-		}
-
-		String normalizedCurrency = currency.trim().toUpperCase(Locale.ROOT);
-		if (!normalizedCurrency.matches("[A-Z]{3}")) {
-			throw new ArgumentNotValidException(
-					"La moneda del tipo ABSTRACT debe ser un código ISO de tres letras."
-			);
-		}
-
-		return normalizedCurrency;
-	}
-
 	private void createAbstractPaperType(Congress congress, CongressRequestDTO request) {
 		CongressPaperType abstractPaperType = CongressPaperType.builder()
 				.congress(congress)
 				.paperType(PaperType.ABSTRACT)
-				.amount(congress.isFree() ? BigDecimal.ZERO : request.getAbstractAmount())
-				.currency(request.getAbstractCurrency())
 				.build();
 
 		congressPaperTypeRepository.save(abstractPaperType);
@@ -705,12 +658,6 @@ public class CongressServiceImpl implements CongressService {
 		if (congress.isFree() != request.isFree()) {
 			throw new ArgumentNotValidException(
 					"No se puede modificar la condición gratuita o paga de un congreso existente."
-			);
-		}
-
-		if (request.getAbstractAmount() != null || request.getAbstractCurrency() != null) {
-			throw new ArgumentNotValidException(
-					"La configuración económica del tipo ABSTRACT solo puede definirse al crear el congreso."
 			);
 		}
 	}
