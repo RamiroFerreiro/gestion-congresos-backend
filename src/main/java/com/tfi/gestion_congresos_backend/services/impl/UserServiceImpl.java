@@ -229,7 +229,7 @@ public class UserServiceImpl implements UserService {
         changePassword(changePasswordDTO);
 
         // 6. Completar los datos globales del usuario
-        user.setDni(request.getDni());
+        user.setDocumentNumber(request.getDocumentNumber());
         user.setCountry(request.getCountry());
 
         userRepository.save(user);

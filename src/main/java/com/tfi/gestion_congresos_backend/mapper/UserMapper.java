@@ -25,7 +25,7 @@ public interface UserMapper {
     @Mapping(target = "password", ignore = true) // Se asigna la contraseña temporal encriptada
     @Mapping(target = "enabled", constant = "true")
     @Mapping(target = "mustChangePassword", constant = "true")
-    @Mapping(target = "dni", constant = "0L")
+    @Mapping(target = "documentNumber", ignore = true)
     @Mapping(target = "country", constant = "PENDIENTE")
     User toEntity(AdminCreateUserRequestDTO dto);
 }

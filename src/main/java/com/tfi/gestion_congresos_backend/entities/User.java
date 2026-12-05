@@ -44,8 +44,8 @@ public class User extends AuditableEntity{
     @Column(name = "password", nullable = false)
     private String password;
 
-    @Column(name = "dni", nullable = false)
-    private Long dni;
+    @Column(name = "document_number", length = 30)
+    private String documentNumber;
     
     @Column(name = "country", nullable = false)
     private String country;
@@ -60,4 +60,4 @@ public class User extends AuditableEntity{
     @Builder.Default
     private boolean superAdmin = false;
 
-} 
+}

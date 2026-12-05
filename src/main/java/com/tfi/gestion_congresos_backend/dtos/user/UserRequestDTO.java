@@ -2,9 +2,10 @@ package com.tfi.gestion_congresos_backend.dtos.user;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
+import io.swagger.v3.oas.annotations.media.Schema;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.*;
 
 @Getter
@@ -31,9 +32,12 @@ public class UserRequestDTO {
     @NotBlank(message = "La confirmación de la contraseña es obligatoria.")
     private String confirmPassword;
 
-    @NotNull(message = "El DNI es obligatorio.")
-    @Positive(message = "El DNI debe ser un número positivo.")
-    private Long dni;
+    @NotBlank(message = "El documento es obligatorio.")
+    @Size(max = 30, message = "El documento no puede superar 30 caracteres.")
+    @Pattern(regexp = "^[A-Za-z0-9]+$", message = "El documento solo admite letras ASCII y dígitos.")
+    @Schema(description = "Documento de identidad alfanumérico ASCII", example = "00123456", maxLength = 30, pattern = "^[A-Za-z0-9]+$")
+    @JsonDeserialize(using = DocumentNumberDeserializer.class)
+    private String documentNumber;
 
     @NotBlank(message = "El país es obligatorio.")
     private String country;

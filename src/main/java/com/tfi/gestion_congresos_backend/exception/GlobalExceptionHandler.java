@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,6 +20,13 @@ import com.tfi.gestion_congresos_backend.dtos.ErrorResponseDTO;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUnreadableRequest(HttpMessageNotReadableException ex) {
+        return ResponseEntity.badRequest().body(ErrorResponseDTO.builder()
+                .timestamp(LocalDateTime.now()).status(HttpStatus.BAD_REQUEST.value())
+                .error("Bad Request").message("El cuerpo de la solicitud es inválido.").build());
+    }
 
     /// 400 - Argumento o lógica de negocio inválida:
     @ExceptionHandler(ArgumentNotValidException.class)
