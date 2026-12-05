@@ -117,6 +117,15 @@ GET /api/users/test
 
 El proyecto utiliza MySQL.
 
+El contrato de usuarios utiliza `documentNumber` como texto alfanumérico ASCII
+de hasta 30 caracteres (por ejemplo, `"00123456"` o `"AB123456"`). Reemplaza
+al anterior `dni` numérico y requiere actualizar los consumidores. Las cuentas
+creadas por administración devuelven `null` hasta completar el primer ingreso.
+Para este cambio se prevé recrear la base de datos de desarrollo: Hibernate
+`update` no renombra ni convierte la columna antigua y no debe usarse como
+migración de datos existentes. Los scripts de ejemplo son históricos y pueden
+requerir adaptaciones adicionales al esquema actual.
+
 Hibernate administra el esquema mediante la propiedad:
 
 ```properties

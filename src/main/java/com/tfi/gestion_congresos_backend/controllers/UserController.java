@@ -139,7 +139,7 @@ public class UserController {
     	    description = """
     	        Permite a un usuario creado por un administrador validar su contraseña
     	        temporal recibida por correo, establecer su nueva clave definitiva y
-    	        completar los datos obligatorios de su perfil (DNI y país).
+                completar los datos obligatorios de su perfil (documentNumber y país).
 
     	        **Detalles del Flujo:**
 
@@ -245,7 +245,7 @@ public class UserController {
     @Operation(
         summary = "Actualizar datos globales de un usuario",
         description = """
-            Modifica la información filiatoria y personal global de una cuenta de usuario (firstName, lastName, dni, country).
+            Modifica la información filiatoria y personal global de una cuenta de usuario (firstName, lastName, documentNumber, country).
             
             **Políticas de Acceso y Control de Permisos:**
             - **Propietario de la cuenta (`isSelf`):** Un usuario autenticado siempre puede actualizar sus propios datos personales.

@@ -23,7 +23,7 @@ public abstract class PaperAuthorMapper {
     @Mapping(target = "paperCode", source = "paper.code")
     @Mapping(target = "fullName", expression = "java(paperAuthor.getAuthor() != null ? paperAuthor.getAuthor().getFirstName() + \" \" + paperAuthor.getAuthor().getLastName() : null)")
     @Mapping(target = "email", source = "author.email")
-    @Mapping(target = "dni", source = "author.dni")
+    @Mapping(target = "documentNumber", source = "author.documentNumber")
     @Mapping(target = "country", source = "author.country")
     @Mapping(target = "authorOrder", source = "authorOrder")
     @Mapping(target = "isMainAuthor", source = "mainAuthor")
