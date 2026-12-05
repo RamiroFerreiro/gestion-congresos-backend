@@ -17,6 +17,7 @@ public interface CongressMapper {
     // De entidad a DTO de respuesta:
     @Mapping(target = "isFree", source = "free")
     @Mapping(target = "isSingleBlind", source = "singleBlind")
+    @Mapping(target = "tariffDocumentAvailable", expression = "java(congress.getTariffDocumentPath() != null)")
     CongressResponseDTO toCongressResponseDTO(Congress congress);
     CongressSummaryDTO toCongressResponseSummaryDTO(Congress congress);
     CongressPaperSubmissionRulesDTO toCongressPaperSubmissionRulesDTO(Congress congress);

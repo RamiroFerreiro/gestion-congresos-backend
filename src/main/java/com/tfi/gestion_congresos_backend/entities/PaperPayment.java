@@ -48,9 +48,6 @@ public class PaperPayment extends AuditableEntity{
     @Column(name = "upload_date", nullable = false)
     private LocalDateTime uploadDate;
 
-    @Column(name = "amount_paid", precision = 10, scale = 2, nullable = false)
-    private BigDecimal amountPaid;
-
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "paper_id", nullable = false, unique = true)
     private Paper paper;

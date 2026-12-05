@@ -146,7 +146,6 @@ public class PaperPaymentServiceImpl implements PaperPaymentService {
         LocalDateTime uploadDate = DateUtils.now();
         payment.setUploadDate(uploadDate);
         payment.setStatus(PaymentStatus.PENDING_APPROVAL); 
-        payment.setAmountPaid(paper.getCongressPaperType().getAmount()); 
         payment.setObservations(null);
         paper.setLastActivityType(ParticipantPaperActivityType.PAYMENT_UPLOADED);
         paper.setLastActivityAt(uploadDate);

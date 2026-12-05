@@ -15,6 +15,4 @@ import java.math.BigDecimal;
 public class CongressPaperTypeResponseDTO {
 
     private PaperType paperType;
-    private BigDecimal amount;
-    private String currency;
 }

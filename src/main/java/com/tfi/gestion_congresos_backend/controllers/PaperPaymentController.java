@@ -153,7 +153,7 @@ public class PaperPaymentController {
 
     @Operation(
         summary = "Obtener metadatos e información del comprobante de pago",
-        description = "Devuelve los datos del comprobante, estado actual, montos, observaciones y datos de auditoría. " +
+        description = "Devuelve los datos del comprobante, estado actual, observaciones y datos de auditoría. " +
                     "Acceso permitido para usuarios ADMINISTRATOR (acceso global) o EXPOSITOR (solo si pertenece al trabajo)."
     )
     @ApiResponses(value = {

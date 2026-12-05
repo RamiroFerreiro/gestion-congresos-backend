@@ -33,6 +33,7 @@ public class CongressResponseDTO {
 	private boolean keywordRepetition;
 	private Integer minKeywords;
 	private Integer correctionDeadlineDays;
+	private boolean tariffDocumentAvailable;
 	private Integer maxKeywords;
 	private Set<String> thematicAreas;
 	private boolean enabled;

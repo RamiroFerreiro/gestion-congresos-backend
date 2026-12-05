@@ -134,8 +134,8 @@ public class CongressController {
         summary = "Crear un congreso",
         description = """
                 Registra un nuevo congreso y crea automáticamente su único tipo de trabajo ABSTRACT.
-                Los congresos pagos deben informar abstractAmount y abstractCurrency. En los gratuitos,
-                ambos campos son opcionales y el importe se configura en cero.
+                Los períodos de inscripción y presentación pueden solaparse; ambos deben finalizar como máximo al inicio del congreso.
+                El mínimo de palabras clave y los días de corrección son obligatorios y positivos.
                 """
     )
     @ApiResponses({

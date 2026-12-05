@@ -81,8 +81,6 @@ public class CongressRequestDTO {
 
 	// Configuración del único tipo de trabajo habilitado en el MVP (ABSTRACT).
 	// No forma parte de la entidad Congress: se usa solamente al crear el congreso.
-	private BigDecimal abstractAmount;
-	private String abstractCurrency;
 	
 	private boolean isSingleBlind;
 	

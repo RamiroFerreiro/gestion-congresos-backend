@@ -78,6 +78,9 @@ public class Congress extends AuditableEntity {
 	@Column(name = "correction_deadline_days", nullable = false)
 	private Integer correctionDeadlineDays;
 
+	@Column(name = "tariff_document_path")
+	private String tariffDocumentPath;
+
 	@Column(name = "max_keywords")
 	private Integer maxKeywords;
 	
