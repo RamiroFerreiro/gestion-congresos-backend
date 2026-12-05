@@ -60,6 +60,8 @@ public class EvaluationServiceImpl implements EvaluationService {
     private final CongressParticipantInstitutionValidator institutionValidator;
     private final EvaluationMapper evaluationMapper;
     private final SecurityEvaluator securityEvaluator;
+    private final com.tfi.gestion_congresos_backend.repository.CongressRepository congressRepository;
+    private final jakarta.persistence.EntityManager entityManager;
 
     @Override
     @Transactional(readOnly = true)
@@ -138,6 +140,18 @@ public class EvaluationServiceImpl implements EvaluationService {
         // 2. Validar institución del usuario en el congreso
         validateCurrentUserInstitution(congress.getCode());
 
+        // Serializar con cambios del congreso y liberaciones; bloquear también el
+        // trabajo para impedir dos evaluaciones concurrentes de la misma versión.
+        congress = congressRepository.findByCodeForUpdate(congress.getCode())
+                .orElseThrow(() -> new ResourceNotFoundException("Congreso no encontrado."));
+        entityManager.refresh(congress, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        paper = paperRepository.findByCodeForUpdate(paperCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Paper no encontrado con código: " + paperCode));
+        entityManager.refresh(paper, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        if (!securityEvaluator.isAssignedReviewer(user, paper)) {
+            throw new UserDisabledException("Solo el evaluador asignado puede cargar una evaluación.");
+        }
+
         // 3. Estado del congreso y del Paper
         if (!congress.isEnabled()) {
             throw new ArgumentNotValidException("El congreso '" + congress.getName() + "' está deshabilitado.");
@@ -181,6 +195,10 @@ public class EvaluationServiceImpl implements EvaluationService {
         evaluation.setReleased(immediate);
         evaluation.setReleasedAt(immediate ? DateUtils.now() : null);
 
+        if (immediate) {
+            calculateDeadline(evaluation, congress, evaluation.getReleasedAt());
+        }
+
         Evaluation saved = evaluationRepository.save(evaluation);
         if (immediate) {
             applyResult(saved);
@@ -194,7 +212,8 @@ public class EvaluationServiceImpl implements EvaluationService {
     public MessageResponseDTO releasePendingEvaluations(String congressCode) {
 
         User user = authorizationService.getAuthenticatedUserEntity();
-        Congress congress = congressService.getCongressEntityByCode(congressCode);
+        Congress congress = congressRepository.findByCodeForUpdate(congressCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Congreso no encontrado con código: " + congressCode));
 
         if (!securityEvaluator.isSuperAdminOr(user, () -> securityEvaluator.isAdminOfCongress(user, congress.getCode()))) {
             throw new UserDisabledException("Solo un administrador del congreso puede liberar evaluaciones.");
@@ -211,6 +230,11 @@ public class EvaluationServiceImpl implements EvaluationService {
 
         List<Evaluation> pending = evaluationRepository.findByPaper_Congress_CodeAndIsReleasedFalse(congressCode);
         LocalDateTime now = DateUtils.now();
+
+        // Validar todo el lote antes de aplicar resultados o enviar notificaciones.
+        for (Evaluation evaluation : pending) {
+            calculateDeadline(evaluation, congress, now);
+        }
 
         for (Evaluation evaluation : pending) {
             evaluation.setReleased(true);
@@ -281,18 +305,23 @@ public class EvaluationServiceImpl implements EvaluationService {
             throw new ArgumentNotValidException(
                 "El resultado de una evaluación solo puede ser " + ALLOWED_RESULTS + ".");
         }
-        if (dto.getNewStatus() == PaperStatus.NEEDS_REVISION && dto.getNewDeadline() == null) {
-            throw new ArgumentNotValidException("Una evaluación con resultado NEEDS_REVISION requiere una nueva fecha de cierre.");
+        if (dto.getNewStatus() != PaperStatus.NEEDS_REVISION && dto.getCorrectionDays() != null) {
+            throw new ArgumentNotValidException("Los días de corrección solo aplican cuando el resultado es NEEDS_REVISION.");
         }
-        if (dto.getNewStatus() == PaperStatus.NEEDS_REVISION
-                && !dto.getNewDeadline().isBefore(congress.getStartDate())) {
-            throw new ArgumentNotValidException(
-                    "La fecha límite para una corrección debe ser anterior al inicio del evento."
-            );
+    }
+
+    private void calculateDeadline(Evaluation evaluation, Congress congress, LocalDateTime releasedAt) {
+        if (evaluation.getNewStatus() != PaperStatus.NEEDS_REVISION) return;
+        int days = evaluation.getCorrectionDays() == null ? congress.getCorrectionDeadlineDays() : evaluation.getCorrectionDays();
+        LocalDateTime deadline = releasedAt.plusDays(days);
+        boolean adjusted = !deadline.isBefore(congress.getStartDate());
+        if (adjusted) deadline = congress.getStartDate().minusSeconds(1);
+        if (!deadline.isAfter(releasedAt)) {
+            throw new ArgumentNotValidException("No queda tiempo para corregir antes del inicio del congreso; no se pueden liberar las evaluaciones.");
         }
-        if (dto.getNewStatus() != PaperStatus.NEEDS_REVISION && dto.getNewDeadline() != null) {
-            throw new ArgumentNotValidException("La nueva fecha de cierre solo aplica cuando el resultado es NEEDS_REVISION.");
-        }
+        evaluation.setCorrectionDays(days);
+        evaluation.setNewDeadline(deadline);
+        evaluation.setDeadlineAdjustedToCongressStart(adjusted);
     }
 
     private void applyResult(Evaluation evaluation) {
