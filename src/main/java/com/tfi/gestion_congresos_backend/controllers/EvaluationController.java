@@ -51,7 +51,7 @@ public class EvaluationController {
     ///----------------------------------------------------------POSTS----------------------------------------------------------///
     @Operation(
             summary = "Crear una evaluación",
-            description = "Crea una nueva evaluación para un Paper, aplicando el snapshot de la versión actual del trabajo."
+            description = "Crea una evaluación. Para NEEDS_REVISION correctionDays es opcional y positivo; si se omite se usan los días del congreso al liberar. newDeadline es el vencimiento efectivo, calculado en la liberación."
     )
     @ApiResponses({
             @ApiResponse(
@@ -78,7 +78,7 @@ public class EvaluationController {
 
     @Operation(
             summary = "Liberar evaluaciones pendientes de un congreso (modo BATCH)",
-            description = "Libera todas las evaluaciones no publicadas de un congreso en modo BATCH, marcándolas como isReleased=true y actualizando lastEvaluationReleaseDate del congreso. Rechaza la operación si el congreso está en modo IMMEDIATE."
+            description = "Libera atómicamente las evaluaciones pendientes en modo BATCH. El vencimiento se calcula desde la liberación manual y se ajusta a un segundo antes del congreso. Si no queda tiempo para corregir, se rechaza el lote."
     )
     @ApiResponses({
             @ApiResponse(

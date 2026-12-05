@@ -72,9 +72,12 @@ public class Congress extends AuditableEntity {
 	@Column(name = "keyword_repetition", nullable = false)
 	private boolean keywordRepetition;
 	
-	@Column(name = "min_keywords")
+	@Column(name = "min_keywords", nullable = false)
 	private Integer minKeywords;
-	
+
+	@Column(name = "correction_deadline_days", nullable = false)
+	private Integer correctionDeadlineDays;
+
 	@Column(name = "max_keywords")
 	private Integer maxKeywords;
 	

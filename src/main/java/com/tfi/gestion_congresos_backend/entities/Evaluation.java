@@ -26,6 +26,12 @@ public class Evaluation extends AuditableEntity{
     @Column(name = "new_deadline")
     private LocalDateTime newDeadline;
 
+    @Column(name = "correction_days")
+    private Integer correctionDays;
+
+    @Column(name = "deadline_adjusted_to_congress_start")
+    private Boolean deadlineAdjustedToCongressStart;
+
     @Enumerated(EnumType.STRING)
     @Column (name = "new_status")
     private PaperStatus newStatus;

@@ -29,6 +29,7 @@ public class CongressPaperSubmissionRulesDTO {
     private Integer maxPapersPerMainAuthor;
     private boolean keywordRepetition;
     private Integer minKeywords;
+    private Integer correctionDeadlineDays;
     private Integer maxKeywords;
     private Set<String> thematicAreas;
     private boolean enabled;

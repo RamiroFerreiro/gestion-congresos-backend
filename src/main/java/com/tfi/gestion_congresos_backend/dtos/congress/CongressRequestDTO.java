@@ -61,8 +61,15 @@ public class CongressRequestDTO {
 	
 	private boolean keywordRepetition;
 	
-	@Min(value = 1, message = "Si se especifica un límite, el número mínimo de palabras clave debe ser al menos 1")
+	@NotNull(message = "El mínimo de palabras clave es obligatorio")
+	@Min(value = 1, message = "El mínimo de palabras clave debe ser al menos 1")
+	@com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = StrictIntegerDeserializer.class)
 	private Integer minKeywords;
+
+	@NotNull(message = "Los días de corrección son obligatorios")
+	@Min(value = 1, message = "Los días de corrección deben ser al menos 1")
+	@com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = StrictIntegerDeserializer.class)
+	private Integer correctionDeadlineDays;
 	
 	@Min(value = 1, message = "Si se especifica un límite, el número máximo de palabras clave debe ser al menos 1")
 	private Integer maxKeywords;

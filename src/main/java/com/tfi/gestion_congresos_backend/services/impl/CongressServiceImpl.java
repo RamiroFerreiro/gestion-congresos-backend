@@ -512,14 +512,8 @@ public class CongressServiceImpl implements CongressService {
 	    // <= inicio presentación <= fin presentación
 	    // <= inicio congreso <= fin congreso.
 
-	    boolean isSequenceValid = isChronologicalSequence(
-	            dto.getRegistrationStartDate(),
-	            dto.getRegistrationEndDate(),
-	            dto.getPresentationStartDate(),
-	            dto.getPresentationEndDate(),
-	            dto.getStartDate(),
-	            dto.getEndDate()
-	    );
+	    boolean isSequenceValid = !dto.getRegistrationEndDate().isAfter(dto.getStartDate())
+	            && !dto.getPresentationEndDate().isAfter(dto.getStartDate());
 
 	    if (!isSequenceValid) {
 	        throw new ArgumentNotValidException(

@@ -20,6 +20,8 @@ public class EvaluationResponseDTO {
     private LocalDateTime evaluationDate;
     private String evaluatedVersion; 
     private LocalDateTime newDeadline;
+    private Integer correctionDays;
+    private Boolean deadlineAdjustedToCongressStart;
     private PaperStatus newStatus;
 
     @Schema(description = "Código histórico del evaluador. Se informa solo cuando la identidad del evaluador es visible para el consumidor autenticado.", nullable = true)

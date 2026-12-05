@@ -1,13 +1,12 @@
 package com.tfi.gestion_congresos_backend.dtos.evaluation;
 
-import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import com.tfi.gestion_congresos_backend.enums.PaperStatus;
 
-import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -16,12 +15,18 @@ import jakarta.validation.constraints.NotNull;
 @AllArgsConstructor
 @NoArgsConstructor
 public class EvaluationRequestDTO {
+
+    @com.fasterxml.jackson.annotation.JsonProperty("newDeadline")
+    public void rejectLegacyDeadline(com.fasterxml.jackson.databind.JsonNode value) {
+        throw new IllegalArgumentException("newDeadline ya no se acepta; utilice correctionDays.");
+    }
     
     @NotBlank(message = "La devolución de la evaluación no puede estar vacía")
     private String feedback;
 
-    @Future(message = "La nueva fecha límite debe ser una fecha futura")
-    private LocalDateTime newDeadline; 
+    @Min(value = 1, message = "Los días de corrección deben ser positivos")
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = com.tfi.gestion_congresos_backend.dtos.congress.StrictIntegerDeserializer.class)
+    private Integer correctionDays;
     
     @NotNull(message = "El estado de la evaluación es obligatorio")
     private PaperStatus newStatus;
