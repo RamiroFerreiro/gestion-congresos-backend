@@ -117,6 +117,18 @@ GET /api/users/test
 
 El proyecto utiliza MySQL.
 
+El campo `maxPapersPerMainAuthor` es opcional en creación y edición de congresos:
+un entero positivo establece el límite y `null` o su ausencia indica que no existe.
+El PUT reemplaza el valor: omitirlo también elimina el límite. Se devuelve en el
+detalle del congreso y en `paper-submission-rules`. Se cuentan todos los trabajos
+vigentes, cualquiera sea su estado. Al alcanzar el límite, crear un borrador o
+transferir autoría devuelve HTTP 409 con el mensaje «Se alcanzó el límite de trabajos
+con autoría principal para este congreso.». Reducir el límite conserva los trabajos.
+La columna nullable `max_papers_per_main_author` se genera con el esquema Hibernate;
+en bases existentes debe incorporarse antes de ejecutar esta versión y quedar en NULL
+para conservar el comportamiento sin límite. Evitar `ddl-auto=create` si se desean
+conservar datos existentes.
+
 El contrato de usuarios utiliza `documentNumber` como texto alfanumérico ASCII
 de hasta 30 caracteres (por ejemplo, `"00123456"` o `"AB123456"`). Reemplaza
 al anterior `dni` numérico y requiere actualizar los consumidores. Las cuentas

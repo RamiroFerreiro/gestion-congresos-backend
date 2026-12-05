@@ -48,6 +48,8 @@ import java.util.Set;
 @Slf4j
 public class PaperAuthorServiceImpl implements PaperAuthorService {
 
+    private final com.tfi.gestion_congresos_backend.services.validation.MainAuthorLimitValidator mainAuthorLimitValidator;
+
     private final PaperAuthorRepository paperAuthorRepository;
     private final PaperRepository paperRepository; // Injectamos el repo para evitar dependencias circulares con PaperService
     private final CongressParticipantRepository congressParticipantRepository;
@@ -697,7 +699,7 @@ public class PaperAuthorServiceImpl implements PaperAuthorService {
     }
     
     @Override
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public List<PaperAuthorResponseDTO> transferMainAuthor(
             String paperCode,
             String newMainAuthorCode
@@ -788,6 +790,7 @@ public class PaperAuthorServiceImpl implements PaperAuthorService {
                 .sorted(Comparator.comparing(PaperAuthor::getAuthorOrder))
                 .toList();
 
+        mainAuthorLimitValidator.validate(paper.getCongress().getCode(), newMainAuthor.getAuthor().getUserId());
         // Transferir la autoría principal
         currentMainAuthor.setMainAuthor(false);
         newMainAuthor.setMainAuthor(true);

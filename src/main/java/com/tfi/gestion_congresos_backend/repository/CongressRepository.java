@@ -10,6 +10,10 @@ import org.springframework.data.repository.query.Param;
 import com.tfi.gestion_congresos_backend.entities.Congress;
 
 public interface CongressRepository extends JpaRepository<Congress, Long> {
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT c FROM Congress c WHERE c.code = :code")
+    Optional<Congress> findByCodeForUpdate(@Param("code") String code);
 	
 	/// Obtener todos los congresos con sus áreas temáticas asociadas:
     @Query("SELECT DISTINCT c FROM Congress c LEFT JOIN FETCH c.thematicAreas")

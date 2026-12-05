@@ -329,7 +329,8 @@ public class CongressServiceImpl implements CongressService {
 		institutionValidator.validateAuthenticatedParticipantInstitution(code);
 		
 		// Obtener congreso:
-		Congress congress = getCongressEntityByCode(code);
+		Congress congress = congressRepository.findByCodeForUpdate(code)
+				.orElseThrow(() -> new ResourceNotFoundException("Congreso no encontrado con código: " + code));
 		boolean importantDatesChanged = importantDatesChanged(congress, request);
 		validateEconomicConfigurationIsImmutable(congress, request);
 		 

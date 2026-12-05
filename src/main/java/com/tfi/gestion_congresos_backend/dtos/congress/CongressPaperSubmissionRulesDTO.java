@@ -25,6 +25,8 @@ public class CongressPaperSubmissionRulesDTO {
     private LocalDateTime presentationStartDate;
     private LocalDateTime presentationEndDate;
     private Integer maxNumberOfAuthors;
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Máximo de trabajos por autor principal; null significa sin límite", nullable = true, minimum = "1")
+    private Integer maxPapersPerMainAuthor;
     private boolean keywordRepetition;
     private Integer minKeywords;
     private Integer maxKeywords;

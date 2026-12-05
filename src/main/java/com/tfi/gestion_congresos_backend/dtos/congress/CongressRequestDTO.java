@@ -13,6 +13,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -52,6 +53,11 @@ public class CongressRequestDTO {
 	
 	@Min(value = 1, message = "Si se especifica un límite, el número máximo de autores debe ser al menos 1")
 	private Integer maxNumberOfAuthors;
+
+	@Min(value = 1, message = "El límite de trabajos por autor principal debe ser al menos 1")
+	@com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = com.tfi.gestion_congresos_backend.dtos.congress.StrictIntegerDeserializer.class)
+	@Schema(description = "Máximo de trabajos vigentes por autor principal; null o ausente significa sin límite", minimum = "1", nullable = true)
+	private Integer maxPapersPerMainAuthor;
 	
 	private boolean keywordRepetition;
 	

@@ -14,6 +14,9 @@ import com.tfi.gestion_congresos_backend.enums.PaperAuthorStatus;
 @Repository
 public interface PaperAuthorRepository extends JpaRepository<PaperAuthor, Long> {
 
+    @Query("SELECT COUNT(pa) FROM PaperAuthor pa WHERE pa.paper.congress.congressId = :congressId AND pa.author.userId = :userId AND pa.isMainAuthor = true AND pa.paper.deletedAt IS NULL")
+    long countCurrentMainAuthorPapers(@Param("congressId") Long congressId, @Param("userId") Long userId);
+
     Optional<PaperAuthor> findByPaper_PaperIdAndAuthor_UserId(Long paperId, Long userId);
     boolean existsByPaper_PaperIdAndAuthor_UserId(Long paperId, Long userId);
     
