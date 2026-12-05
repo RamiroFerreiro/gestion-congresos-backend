@@ -207,6 +207,7 @@ public class PaperAuthorController {
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Autoría principal transferida correctamente"),
+            @ApiResponse(responseCode = "409", description = "Se alcanzó el límite de trabajos con autoría principal para este congreso."),
             @ApiResponse(responseCode = "400", description = "Estado del trabajo inválido o nuevo responsable no aceptado"),
             @ApiResponse(responseCode = "401", description = "No autenticado"),
             @ApiResponse(responseCode = "403", description = "No tiene permisos para transferir la autoría principal"),

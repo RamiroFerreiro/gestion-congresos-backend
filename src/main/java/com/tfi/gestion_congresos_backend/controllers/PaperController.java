@@ -246,6 +246,7 @@ public class PaperController {
     )
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Trabajo creado correctamente"),
+            @ApiResponse(responseCode = "409", description = "Se alcanzó el límite de trabajos con autoría principal para este congreso."),
             @ApiResponse(responseCode = "400", description = "Datos inválidos: congreso deshabilitado, área temática no válida, etc."),
             @ApiResponse(responseCode = "401", description = "No autenticado"),
             @ApiResponse(responseCode = "403", description = "No tiene permisos para realizar esta operación o tiene pendiente completar su institución"),

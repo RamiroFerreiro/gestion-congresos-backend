@@ -65,6 +65,9 @@ public class Congress extends AuditableEntity {
 	
 	@Column(name = "max_number_of_authors")
 	private Integer maxNumberOfAuthors;
+
+	@Column(name = "max_papers_per_main_author")
+	private Integer maxPapersPerMainAuthor;
 	
 	@Column(name = "keyword_repetition", nullable = false)
 	private boolean keywordRepetition;

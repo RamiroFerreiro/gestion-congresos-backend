@@ -64,6 +64,7 @@ public class PaperServiceImpl implements PaperService {
     private final CongressParticipantInstitutionValidator institutionValidator;
     private final PaperSummarySanitizer paperSummarySanitizer;
     private final SecurityEvaluator securityEvaluator;
+    private final com.tfi.gestion_congresos_backend.services.validation.MainAuthorLimitValidator mainAuthorLimitValidator;
 
     private static final int CODE_LENGTH = 6;
 
@@ -320,7 +321,7 @@ public class PaperServiceImpl implements PaperService {
     ///----------------------------------------------------------CREATE & UPDATE----------------------------------------------------------///
 
     @Override
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public PaperDetailResponseDTO createPaper(PaperRequestDTO dto) {
         Congress congress = congressService.getCongressEntityByCode(dto.getCongressCode());
 
@@ -362,6 +363,7 @@ public class PaperServiceImpl implements PaperService {
             );
         }
 
+        mainAuthorLimitValidator.validate(congress.getCode(), authenticatedUser.getUserId());
         Paper paper = paperMapper.toEntity(dto);
         paper.setSummary(paperSummarySanitizer.sanitizeAndValidate(dto.getSummary()));
         paper.setCode(generatePaperCode());
