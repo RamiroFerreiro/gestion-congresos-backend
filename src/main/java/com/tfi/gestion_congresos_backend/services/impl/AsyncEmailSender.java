@@ -25,6 +25,16 @@ public class AsyncEmailSender {
     @Value("${MAIL_USERNAME}")
     private String from;
 
+    /** Synchronous observable SMTP result for durable workflows. Throws on failure. */
+    public void sendTextEmailObserved(String to, String subject, String text) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(to);
+        message.setSubject(subject);
+        message.setText(text);
+        mailSender.send(message);
+    }
+
     @Async
     public void sendTextEmail(String to, String subject, String text) {
 

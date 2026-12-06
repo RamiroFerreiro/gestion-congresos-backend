@@ -11,6 +11,9 @@ import com.tfi.gestion_congresos_backend.entities.Congress;
 
 public interface CongressRepository extends JpaRepository<Congress, Long> {
 
+    @Query("SELECT c.code FROM Congress c WHERE c.evaluationReleaseMode = com.tfi.gestion_congresos_backend.enums.EvaluationReleaseMode.BATCH AND c.plannedEvaluationReleaseDate <= :now")
+    List<String> findDueReminderCongressCodes(@Param("now") java.time.LocalDateTime now);
+
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM Congress c WHERE c.code = :code")
     Optional<Congress> findByCodeForUpdate(@Param("code") String code);

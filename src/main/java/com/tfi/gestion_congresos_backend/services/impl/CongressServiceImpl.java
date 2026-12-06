@@ -70,6 +70,8 @@ public class CongressServiceImpl implements CongressService {
 	private final PaperPaymentRepository paperPaymentRepository;
 	private final CongressDashboardMapper dashboardMapper;
 	private final EmailService emailService;
+	@org.springframework.beans.factory.annotation.Autowired
+	private EvaluationReminderSchedules reminderSchedules;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -304,6 +306,7 @@ public class CongressServiceImpl implements CongressService {
 		congress.setEnabled(true);
 		
 		Congress savedCongress = congressRepository.save(congress);
+		reminderSchedules.ensure(savedCongress);
 
 		createAbstractPaperType(savedCongress, request);
 
@@ -342,9 +345,14 @@ public class CongressServiceImpl implements CongressService {
 		// Validar modo de publicación de evaluaciones y fecha definida:
 		validateEvaluationReleaseConfiguration(request);
 		 
+		boolean reminderChanged = congress.getEvaluationReleaseMode() != request.getEvaluationReleaseMode()
+				|| !Objects.equals(congress.getPlannedEvaluationReleaseDate(), request.getPlannedEvaluationReleaseDate());
+		long reminderRevision = congress.getEvaluationReminderRevision();
 		congressMapper.updateCongressFromDto(request, congress);
+		if (reminderChanged) congress.setEvaluationReminderRevision(reminderRevision + 1);
 		 
 		Congress updatedCongress = congressRepository.save(congress);
+		if (reminderChanged) reminderSchedules.changed(updatedCongress);
 
 		if (importantDatesChanged) {
 			notifyActiveParticipantsAboutImportantDates(updatedCongress);
@@ -524,7 +532,7 @@ public class CongressServiceImpl implements CongressService {
 	/// Validar fechas al crear un congreso:
 	private void validateCongressDatesForCreation(CongressRequestDTO dto) {
 
-	    LocalDateTime now = LocalDateTime.now();
+	    LocalDateTime now = com.tfi.gestion_congresos_backend.utils.DateUtils.now();
 
 	    // Validar rangos y secuencia cronológica:
 	    validateDateRangesAndSequence(dto);
@@ -562,7 +570,7 @@ public class CongressServiceImpl implements CongressService {
 	        Congress congress
 	) {
 
-	    LocalDateTime now = LocalDateTime.now();
+	    LocalDateTime now = com.tfi.gestion_congresos_backend.utils.DateUtils.now();
 
 	    // Validar rangos y secuencia cronológica:
 	    validateDateRangesAndSequence(dto);

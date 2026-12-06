@@ -24,6 +24,7 @@ public interface EvaluationRepository extends JpaRepository<Evaluation, Long> {
     List<Evaluation> findByPaper_CodeOrderByEvaluationDateDesc(String paperCode);
 
     List<Evaluation> findByPaper_Congress_CodeAndIsReleasedFalse(String congressCode);
+    boolean existsByPaper_Congress_CodeAndIsReleasedFalse(String congressCode);
     boolean existsByPaper_CodeAndEvaluatedVersion(String paperCode, String evaluatedVersion);
     
     /// Verifica si existe una evaluación pendiente de liberar para una versión específica

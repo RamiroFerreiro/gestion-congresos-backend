@@ -113,6 +113,9 @@ public class Congress extends AuditableEntity {
 	@Column(name = "planned_evaluation_release_date")
     private LocalDateTime plannedEvaluationReleaseDate;
 
+    @Column(name = "evaluation_reminder_revision", nullable = false)
+    private long evaluationReminderRevision;
+
 	@Column(name = "last_evaluation_release_date")
     private LocalDateTime lastEvaluationReleaseDate;
 	

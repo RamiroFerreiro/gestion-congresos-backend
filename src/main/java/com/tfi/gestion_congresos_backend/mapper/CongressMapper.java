@@ -28,5 +28,6 @@ public interface CongressMapper {
     Congress toEntity(CongressRequestDTO dto);
 
     // Actualización de una entidad existente desde un DTO:
+    @Mapping(target = "evaluationReminderRevision", ignore = true)
     void updateCongressFromDto(CongressRequestDTO dto, @MappingTarget Congress congress);
 }

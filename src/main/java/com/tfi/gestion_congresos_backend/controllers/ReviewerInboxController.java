@@ -23,7 +23,7 @@ public class ReviewerInboxController {
 
     @GetMapping
     @PreAuthorize("isAuthenticated()")
-    @Operation(summary = "Consultar mi bandeja asignada", description = "Devuelve exclusivamente las asignaciones del evaluador autenticado, ordenadas por próxima acción, con filtro opcional por estado y última actividad. No expone identidades de autores.")
+    @Operation(summary = "Consultar mi bandeja asignada", description = "Devuelve las asignaciones del evaluador y la modalidad y fecha planificada de publicación. La fecha es informativa, en horario de Argentina, y no publica evaluaciones. No expone identidades de autores.")
     public ResponseEntity<ReviewerInboxResponseDTO> getMyInbox(
             @PathVariable String congressCode,
             @RequestParam(required = false) ReviewerInboxStatus status) {

@@ -73,6 +73,8 @@ public class ReviewerInboxServiceImpl implements ReviewerInboxService {
         return ReviewerInboxResponseDTO.builder()
                 .congressCode(congress.getCode())
                 .congressName(congress.getName())
+                .evaluationReleaseMode(congress.getEvaluationReleaseMode())
+                .plannedEvaluationReleaseDate(congress.getPlannedEvaluationReleaseDate())
                 .totalAssigned(papers.size())
                 .papers(filtered)
                 .build();
