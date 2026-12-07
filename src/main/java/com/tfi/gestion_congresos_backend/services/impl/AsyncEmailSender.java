@@ -35,6 +35,21 @@ public class AsyncEmailSender {
         mailSender.send(message);
     }
 
+    /** Synchronous HTML delivery for workflows that must observe failures. */
+    public void sendHtmlEmailObserved(String to, String subject, String html) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
+            helper.setFrom(from);
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(html, true);
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new IllegalStateException("No se pudo preparar el email HTML", e);
+        }
+    }
+
     @Async
     public void sendTextEmail(String to, String subject, String text) {
 

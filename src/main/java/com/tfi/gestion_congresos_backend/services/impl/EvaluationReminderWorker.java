@@ -5,10 +5,12 @@ import com.tfi.gestion_congresos_backend.enums.*;
 import com.tfi.gestion_congresos_backend.repository.*;
 import com.tfi.gestion_congresos_backend.utils.DateUtils;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service @RequiredArgsConstructor @Slf4j
 public class EvaluationReminderWorker {
@@ -17,6 +19,9 @@ public class EvaluationReminderWorker {
     private final EvaluationRepository evaluations;
     private final EvaluationReminderRecipientRepository recipients;
     private final AsyncEmailSender sender;
+    private final EmailTemplateRenderer renderer;
+    @Value("${FRONTEND_URL}")
+    private String frontendUrl;
 
     @Transactional
     public void attempt(String code, Long userId) {
@@ -42,10 +47,12 @@ public class EvaluationReminderWorker {
         record.setAttempts(record.getAttempts() + 1);
         record.setEmail(user.getEmail());
         try {
-            sender.sendTextEmailObserved(user.getEmail(), "C4T · Recordatorio de publicación de evaluaciones",
-                    "Congreso: " + congress.getName() + " (" + code + ")\nFecha planificada: "
-                    + congress.getPlannedEvaluationReleaseDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
-                    + " (Argentina).\nHay evaluaciones pendientes. La administración debe publicarlas manualmente.");
+            String html = renderer.render("email_templates/admin/c4t-email-admin-04-recordatorio-publicacion-evaluaciones.html",
+                    Map.of("nombre_destinatario", user.getFirstName(), "nombre_congreso", congress.getName(),
+                            "codigo_congreso", code, "fecha_publicacion", congress.getPlannedEvaluationReleaseDate()
+                                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")),
+                            "url_login", frontendUrl + "/auth/login"));
+            sender.sendHtmlEmailObserved(user.getEmail(), "C4T · Recordatorio de publicación de evaluaciones", html);
             record.setSent(true);
             record.setLastError(null);
             record.setNextAttempt(null);
