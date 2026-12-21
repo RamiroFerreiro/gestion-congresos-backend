@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import com.tfi.gestion_congresos_backend.enums.PaperStatus;
+import com.tfi.gestion_congresos_backend.entities.EvaluationContentSnapshot;
 
 @Data
 @Builder
@@ -23,6 +24,12 @@ public class EvaluationResponseDTO {
     private Integer correctionDays;
     private Boolean deadlineAdjustedToCongressStart;
     private PaperStatus newStatus;
+    private boolean released;
+    private LocalDateTime releasedAt;
+    private EvaluationContentSnapshot contentSnapshot;
+    private String presenterResponse;
+    private LocalDateTime responseSubmittedAt;
+    private String responseVersion;
 
     @Schema(description = "Código histórico del evaluador. Se informa solo cuando la identidad del evaluador es visible para el consumidor autenticado.", nullable = true)
     private String evaluatorCode;

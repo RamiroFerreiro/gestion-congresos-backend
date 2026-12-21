@@ -4,6 +4,8 @@ import com.tfi.gestion_congresos_backend.dtos.evaluation.EvaluationRequestDTO;
 import com.tfi.gestion_congresos_backend.dtos.evaluation.EvaluationResponseDTO;
 import com.tfi.gestion_congresos_backend.dtos.user.MessageResponseDTO;
 import com.tfi.gestion_congresos_backend.services.EvaluationService;
+import com.tfi.gestion_congresos_backend.services.ReviewerEvaluationService;
+import com.tfi.gestion_congresos_backend.dtos.evaluation.ReviewerEvaluationResponseDTO;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -26,6 +28,15 @@ import org.springframework.web.bind.annotation.*;
 public class EvaluationController {
 
     private final EvaluationService evaluationService;
+    private final ReviewerEvaluationService reviewerEvaluationService;
+
+    @GetMapping("/congress/{congressCode}/paper/{paperCode}/review")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Consultar la pantalla de dictamen del evaluador asignado", description = "Devuelve el contenido a evaluar o su copia histórica y los intercambios anteriores. Conserva el anonimato de autores y evaluadores históricos y comprueba la asignación actual.")
+    public ResponseEntity<ReviewerEvaluationResponseDTO> getReview(
+            @PathVariable String congressCode, @PathVariable String paperCode) {
+        return ResponseEntity.ok(reviewerEvaluationService.getReview(congressCode, paperCode));
+    }
 
     ///----------------------------------------------------------GETS----------------------------------------------------------///
     @Operation(
@@ -51,7 +62,7 @@ public class EvaluationController {
     ///----------------------------------------------------------POSTS----------------------------------------------------------///
     @Operation(
             summary = "Crear una evaluación",
-            description = "Crea una evaluación. Para NEEDS_REVISION correctionDays es opcional y positivo; si se omite se usan los días del congreso al liberar. newDeadline es el vencimiento efectivo, calculado en la liberación."
+            description = "Crea una evaluación y conserva el contenido evaluado. La devolución es opcional al aprobar y obligatoria con observaciones o al desaprobar. expectedVersion permite rechazar una pantalla desactualizada. Para NEEDS_REVISION correctionDays es opcional y positivo; si se omite se usan los días del congreso al liberar. newDeadline se calcula al publicar."
     )
     @ApiResponses({
             @ApiResponse(

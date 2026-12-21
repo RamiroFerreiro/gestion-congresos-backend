@@ -19,6 +19,7 @@ public class PaperDetailResponseDTO {
     private String version;
     private PaperStatus status;
     private String summary;
+    private String correctionResponse;
     private Set<String> keywords;
     private LocalDateTime submittedAt;
     private boolean pay;

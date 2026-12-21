@@ -407,7 +407,8 @@ public class PaperServiceImpl implements PaperService {
     @Override
     @Transactional
     public PaperDetailResponseDTO updatePaper(String paperCode, PaperUpdateRequestDTO dto) {
-        Paper paper = getPaperEntityByCode(paperCode);
+        Paper paper = paperRepository.findByCodeForUpdate(paperCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Trabajo no encontrado con código: " + paperCode));
         
         // Validar institución del usuario en el congreso
         validateCurrentUserInstitution(paper.getCongress().getCode());
@@ -422,7 +423,13 @@ public class PaperServiceImpl implements PaperService {
         validateThematicArea(congress, dto.getThematicArea());
 
         // MapStruct actualiza la entidad existente ignorando colecciones y campos bloqueados
+        if (dto.getCorrectionResponse() != null && paper.getStatus() != PaperStatus.NEEDS_REVISION) {
+            throw new ArgumentNotValidException("La respuesta al evaluador solo se admite al corregir un trabajo.");
+        }
+        String previousCorrectionResponse = paper.getCorrectionResponse();
         paperMapper.updateEntityFromDto(dto, paper);
+        paper.setCorrectionResponse(dto.getCorrectionResponse() == null
+                ? previousCorrectionResponse : dto.getCorrectionResponse().strip());
         paper.setSummary(paperSummarySanitizer.sanitizeAndValidate(dto.getSummary()));
         recordParticipantActivity(paper, ParticipantPaperActivityType.DRAFT_SAVED, DateUtils.now());
 
@@ -796,6 +803,19 @@ public class PaperServiceImpl implements PaperService {
 		// Capturar y validar el momento real del envío una única vez.
 		LocalDateTime submissionDate = DateUtils.now();
 		validateSubmissionDate(paper, previousStatus, submissionDate);
+
+        if (isCorrectionSubmission) {
+            Evaluation previousEvaluation = evaluationRepository.findByPaper_CodeOrderByEvaluationDateDesc(paperCode)
+                    .stream()
+                    .filter(Evaluation::isReleased)
+                    .filter(evaluation -> evaluation.getNewStatus() == PaperStatus.NEEDS_REVISION)
+                    .findFirst()
+                    .orElseThrow(() -> new ArgumentNotValidException("No existe un dictamen liberado que solicite esta corrección."));
+            previousEvaluation.setPresenterResponse(paper.getCorrectionResponse());
+            previousEvaluation.setResponseSubmittedAt(submissionDate);
+            previousEvaluation.setResponseVersion(paper.getVersion());
+            paper.setCorrectionResponse(null);
+        }
 		
 		// Cambiar el estado y persistir
 		paper.setStatus(PaperStatus.UNDER_EVALUATION);
@@ -1219,6 +1239,7 @@ public class PaperServiceImpl implements PaperService {
         // Los evaluadores no pueden conocer la identidad de los autores.
         if (securityEvaluator.isAssignedReviewer(authenticatedUser, paper)) {
             response.setAuthors(null);
+            response.setCorrectionResponse(null);
             return response;
         }
 
