@@ -62,6 +62,9 @@ public class Paper extends AuditableEntity{
 	
 	@Column(name = "summary", columnDefinition = "TEXT", nullable = false)
 	private String summary;
+
+    @Column(name = "correction_response", columnDefinition = "TEXT")
+    private String correctionResponse;
 	
 	@ElementCollection(fetch = FetchType.LAZY)
 	@CollectionTable(

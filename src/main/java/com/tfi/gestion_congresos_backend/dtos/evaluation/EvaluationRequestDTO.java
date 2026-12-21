@@ -7,8 +7,9 @@ import lombok.NoArgsConstructor;
 import com.tfi.gestion_congresos_backend.enums.PaperStatus;
 
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @Data
 @Builder
@@ -21,8 +22,11 @@ public class EvaluationRequestDTO {
         throw new IllegalArgumentException("newDeadline ya no se acepta; utilice correctionDays.");
     }
     
-    @NotBlank(message = "La devolución de la evaluación no puede estar vacía")
+    @Size(max = 10000, message = "La devolución no puede superar los 10000 caracteres")
     private String feedback;
+
+    @Pattern(regexp = "[0-9]+\\.[0-9]+", message = "La versión evaluada no es válida")
+    private String expectedVersion;
 
     @Min(value = 1, message = "Los días de corrección deben ser positivos")
     @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = com.tfi.gestion_congresos_backend.dtos.congress.StrictIntegerDeserializer.class)

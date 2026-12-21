@@ -5,6 +5,7 @@ import com.tfi.gestion_congresos_backend.dtos.evaluation.EvaluationResponseDTO;
 import com.tfi.gestion_congresos_backend.dtos.user.MessageResponseDTO;
 import com.tfi.gestion_congresos_backend.entities.Congress;
 import com.tfi.gestion_congresos_backend.entities.Evaluation;
+import com.tfi.gestion_congresos_backend.entities.EvaluationContentSnapshot;
 import com.tfi.gestion_congresos_backend.entities.Paper;
 import com.tfi.gestion_congresos_backend.entities.PaperAuthor;
 import com.tfi.gestion_congresos_backend.entities.User;
@@ -27,6 +28,7 @@ import com.tfi.gestion_congresos_backend.services.CongressService;
 import com.tfi.gestion_congresos_backend.services.EmailService;
 import com.tfi.gestion_congresos_backend.services.EvaluationService;
 import com.tfi.gestion_congresos_backend.services.validation.CongressParticipantInstitutionValidator;
+import com.tfi.gestion_congresos_backend.services.validation.PaperSummarySanitizer;
 import com.tfi.gestion_congresos_backend.utils.DateUtils;
 
 import lombok.RequiredArgsConstructor;
@@ -60,6 +62,7 @@ public class EvaluationServiceImpl implements EvaluationService {
     private final CongressParticipantInstitutionValidator institutionValidator;
     private final EvaluationMapper evaluationMapper;
     private final SecurityEvaluator securityEvaluator;
+    private final PaperSummarySanitizer summarySanitizer;
     private final com.tfi.gestion_congresos_backend.repository.CongressRepository congressRepository;
     private final jakarta.persistence.EntityManager entityManager;
 
@@ -177,6 +180,11 @@ public class EvaluationServiceImpl implements EvaluationService {
         }
 
         // 5. Una sola evaluación por versión
+        if (requestDTO.getExpectedVersion() != null
+                && !requestDTO.getExpectedVersion().equals(paper.getVersion())) {
+            throw new ResourceAlreadyExistsException(
+                    "La versión del trabajo cambió. Recargá la pantalla antes de emitir el dictamen.");
+        }
         if (evaluationRepository.existsByPaper_CodeAndEvaluatedVersion(paperCode, paper.getVersion())) {
             throw new ResourceAlreadyExistsException(
                 "Ya existe una evaluación para la versión " + paper.getVersion() + " de este trabajo.");
@@ -190,6 +198,11 @@ public class EvaluationServiceImpl implements EvaluationService {
         evaluation.setEvaluatedVersion(paper.getVersion());   // ANTES del resultado: el snapshot debe decir "1.0"
         evaluation.setEvaluationDate(DateUtils.now());
         evaluation.setNewStatus(requestDTO.getNewStatus());
+        evaluation.setFeedback(requestDTO.getFeedback() == null ? "" : requestDTO.getFeedback().strip());
+        evaluation.setContentSnapshot(new EvaluationContentSnapshot(
+                paper.getTitle(), paper.getThematicArea(),
+                summarySanitizer.sanitizeAndValidate(paper.getSummary()),
+                new LinkedHashSet<>(paper.getKeywords())));
 
         boolean immediate = congress.getEvaluationReleaseMode() == EvaluationReleaseMode.IMMEDIATE;
         evaluation.setReleased(immediate);
@@ -307,6 +320,11 @@ public class EvaluationServiceImpl implements EvaluationService {
         }
         if (dto.getNewStatus() != PaperStatus.NEEDS_REVISION && dto.getCorrectionDays() != null) {
             throw new ArgumentNotValidException("Los días de corrección solo aplican cuando el resultado es NEEDS_REVISION.");
+        }
+        if (dto.getNewStatus() != PaperStatus.ACCEPTED
+                && (dto.getFeedback() == null || dto.getFeedback().isBlank())) {
+            throw new ArgumentNotValidException(
+                    "La devolución es obligatoria para un dictamen con observaciones o desaprobado.");
         }
     }
 

@@ -17,6 +17,7 @@ import com.tfi.gestion_congresos_backend.services.AuthorizationService;
 import com.tfi.gestion_congresos_backend.services.CongressService;
 import com.tfi.gestion_congresos_backend.services.ReviewerInboxService;
 import com.tfi.gestion_congresos_backend.services.validation.CongressParticipantInstitutionValidator;
+import com.tfi.gestion_congresos_backend.utils.ReviewerInboxStatusResolver;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -81,7 +82,7 @@ public class ReviewerInboxServiceImpl implements ReviewerInboxService {
     }
 
     private ReviewerInboxPaperDTO toInboxPaper(Paper paper, Evaluation latest) {
-        ReviewerInboxStatus status = resolveStatus(paper, latest);
+        ReviewerInboxStatus status = ReviewerInboxStatusResolver.resolve(paper, latest);
         ReviewerInboxActivity activity = ReviewerInboxActivity.ASSIGNED;
         LocalDateTime activityAt = paper.getReviewerAssignedAt();
 
@@ -110,22 +111,4 @@ public class ReviewerInboxServiceImpl implements ReviewerInboxService {
                 .build();
     }
 
-    private ReviewerInboxStatus resolveStatus(Paper paper, Evaluation latest) {
-        // En modo por lote el trabajo sigue UNDER_EVALUATION, aunque ya tiene dictamen.
-        if (latest != null && !latest.isReleased()
-                && paper.getVersion().equals(latest.getEvaluatedVersion())) {
-            return ReviewerInboxStatus.PENDING_RELEASE;
-        }
-        return switch (paper.getStatus()) {
-            case UNDER_EVALUATION -> latest != null
-                    && latest.isReleased()
-                    && latest.getNewStatus() == PaperStatus.NEEDS_REVISION
-                    && !paper.getVersion().equals(latest.getEvaluatedVersion())
-                    ? ReviewerInboxStatus.REVISION_PENDING : ReviewerInboxStatus.EVALUATION_PENDING;
-            case NEEDS_REVISION -> ReviewerInboxStatus.NEEDS_REVISION;
-            case ACCEPTED -> ReviewerInboxStatus.ACCEPTED;
-            case REJECTED -> ReviewerInboxStatus.REJECTED;
-            case NOT_SUBMITTED -> throw new IllegalStateException("Un borrador no pertenece a la bandeja asignada.");
-        };
-    }
 }

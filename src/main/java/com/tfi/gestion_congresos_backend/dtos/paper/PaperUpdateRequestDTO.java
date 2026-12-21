@@ -18,4 +18,7 @@ public class PaperUpdateRequestDTO {
     @NotBlank(message = "El resumen es obligatorio")
     private String summary;
 
+    @Size(max = 10000, message = "La respuesta al evaluador no puede superar los 10000 caracteres")
+    private String correctionResponse;
+
 }

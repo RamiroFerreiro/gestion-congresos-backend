@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import jakarta.persistence.*;
 import lombok.*;
 import com.tfi.gestion_congresos_backend.enums.PaperStatus;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Builder
 @Getter
@@ -51,4 +53,17 @@ public class Evaluation extends AuditableEntity{
 
     @Column(name = "released_at")
     private LocalDateTime releasedAt;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "content_snapshot", columnDefinition = "json")
+    private EvaluationContentSnapshot contentSnapshot;
+
+    @Column(name = "presenter_response", columnDefinition = "TEXT")
+    private String presenterResponse;
+
+    @Column(name = "response_submitted_at")
+    private LocalDateTime responseSubmittedAt;
+
+    @Column(name = "response_version")
+    private String responseVersion;
 }
