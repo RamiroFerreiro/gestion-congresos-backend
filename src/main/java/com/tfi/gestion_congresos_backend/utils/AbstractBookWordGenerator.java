@@ -112,15 +112,15 @@ public final class AbstractBookWordGenerator {
                 addParagraph(document, index++ + ". " + details, "left", 12, false);
             }
         }
-        addParagraph(document, "Palabras clave", "left", 12, true);
-        String keywords = paper.getKeywords() == null || paper.getKeywords().isEmpty()
-                ? "Sin palabras clave." : String.join("; ", paper.getKeywords());
-        addParagraph(document, keywords, "left", 12, false);
         addParagraph(document, "Resumen", "left", 12, true);
         SummaryWriter summaryWriter = new SummaryWriter(document);
         new ParserDelegator().parse(new StringReader(paper.getSummary() == null ? "" : paper.getSummary()),
                 summaryWriter, true);
         summaryWriter.closeParagraph();
+        addParagraph(document, "Palabras clave", "left", 12, true);
+        String keywords = paper.getKeywords() == null || paper.getKeywords().isEmpty()
+                ? "Sin palabras clave." : String.join("; ", paper.getKeywords());
+        addParagraph(document, keywords, "left", 12, false);
     }
 
     private static String joinNonBlank(String delimiter, String... values) {
